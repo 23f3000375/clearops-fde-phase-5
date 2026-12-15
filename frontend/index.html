@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearOps Phase 5 — Autonomous LangGraph Expense &amp; HITL Agent</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & 1-Click RBAC Demo Logins -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark">CO</div>
+        <div>
+          <h1 class="brand-title">
+            ClearOps Agentic Copilot
+            <span class="phase-pill">Phase 5 · LangGraph + SQLite HITL + Memory</span>
+          </h1>
+          <p class="brand-subtitle">
+            Stateful multi-step invoice resolution graph with persistent SQLite checkpoints, RBAC approval gates &amp; episodic vendor memory
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-cluster">
+        <div class="role-switcher" role="group" aria-label="One-Click Demo Role Switcher">
+          <button type="button" class="role-btn" id="loginSubmitterBtn" data-role="SUBMITTER">1. Submitter</button>
+          <button type="button" class="role-btn" id="loginApproverBtn" data-role="APPROVER">2. Approver</button>
+          <button type="button" class="role-btn" id="loginAdminBtn" data-role="ADMIN">3. Admin</button>
+        </div>
+        <div class="active-identity" id="activeIdentityBox">
+          <span id="activeUserEmail">approver@clearops.dev</span>
+          <span class="role-badge role-APPROVER" id="activeRoleBadge">APPROVER</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Backend API & Engine Status Bar -->
+    <section class="connection-bar" aria-label="Backend Connection Settings">
+      <div class="conn-left">
+        <span class="engine-pill engine-sim" id="engineStatusPill">
+          <span class="dot"></span>
+          <span id="engineStatusText">Stateful LangGraph Demo Engine Ready</span>
+        </span>
+        <span style="color: var(--text-muted);">Auto-Approve Ceiling: <strong>INR 25,000</strong> · Max Steps: <strong>8</strong></span>
+      </div>
+      <div class="conn-right">
+        <label for="apiBaseInput" style="font-weight: 600; color: var(--text-secondary);">FastAPI URL:</label>
+        <input
+          type="text"
+          id="apiBaseInput"
+          class="api-input"
+          value="http://localhost:8000"
+          placeholder="http://localhost:8000"
+        />
+        <button type="button" class="btn btn-secondary btn-sm" id="connectApiBtn">Connect / Sync</button>
+      </div>
+    </section>
+
+    <!-- Live Telemetry KPIs -->
+    <section class="kpi-grid" aria-label="Workflow Telemetry Summary">
+      <div class="kpi-card">
+        <div class="kpi-label">Visible Workflow Threads</div>
+        <div class="kpi-value" id="kpiTotalRuns">0</div>
+        <div class="kpi-sub" id="kpiScopeNote">Scoped to active RBAC role</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Paused at HITL Gate</div>
+        <div class="kpi-value" id="kpiWaitingRuns" style="color: #9A5B08;">0</div>
+        <div class="kpi-sub">Checkpointed at <code>human_approval_gate</code></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Episodic Vendor Memories</div>
+        <div class="kpi-value" id="kpiMemoryCount" style="color: var(--brand-primary);">0</div>
+        <div class="kpi-sub">Recalled automatically during investigation</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Executed Outbound Actions</div>
+        <div class="kpi-value" id="kpiActionCount" style="color: #1B5E3A;">0</div>
+        <div class="kpi-sub">ERP payout vouchers &amp; vendor notices</div>
+      </div>
+    </section>
+
+    <!-- 4 Navigation Tabs -->
+    <nav class="tabs-nav" role="tablist" aria-label="ClearOps Phase 5 Workbench Tabs">
+      <button type="button" class="tab-btn active" data-tab="tab-run" id="tabBtnRun">
+        Run Agent
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-hitl" id="tabBtnHitl">
+        Human Approval Inbox (HITL)
+        <span class="tab-count urgent" id="hitlBadgeCount">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-memory" id="tabBtnMemory">
+        Agent Memory
+        <span class="tab-count" id="memoryBadgeCount">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tab-actions" id="tabBtnActions">
+        Executed Actions Log
+        <span class="tab-count" id="actionsBadgeCount">0</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: RUN AGENT -->
+    <section class="tab-panel active" id="tab-run" role="tabpanel">
+      <div class="split-grid">
+        <!-- Left Column: Scenarios + Payload + Thread History -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">1. Launch Invoice Resolution Workflow</h2>
+                <p class="card-desc">Pick a realistic FDE scenario or edit raw invoice text/JSON</p>
+              </div>
+            </div>
+
+            <div class="scenario-list" id="scenarioCardsContainer"></div>
+
+            <label class="field-label" for="rawInvoiceInput">Invoice Payload (JSON or Unstructured Messy Bill Text)</label>
+            <textarea id="rawInvoiceInput" class="code-area" spellcheck="false"></textarea>
+
+            <button type="button" class="btn btn-primary btn-full" id="runAgentBtn">
+              Run Autonomous LangGraph Agent
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Workflow Thread History</h3>
+                <p class="card-desc">Click any checkpointed thread to inspect its graph trace</p>
+              </div>
+            </div>
+            <div class="recent-runs-list" id="recentRunsList"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Visual StateGraph + Verdict + Recalled Memories + Tool Trace -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">LangGraph Execution Topology &amp; Checkpoint Verdict</h2>
+                <p class="card-desc" id="activeThreadSubtitle">Select or run a scenario to watch step-by-step execution</p>
+              </div>
+              <div id="activeStatusBadges"></div>
+            </div>
+
+            <!-- Visual Graph Nodes -->
+            <div class="graph-flow" id="graphNodesStrip"></div>
+
+            <!-- Risk & Proposed Action Verdict -->
+            <div class="verdict-box" id="verdictContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Recalled Episodic Vendor Memories (<code>AgentMemory</code>)</h3>
+                <p class="card-desc">Long-term rules retrieved during <code>investigate_context</code></p>
+              </div>
+            </div>
+            <div id="recalledMemoriesContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Step-by-Step Tool Execution Trace</h3>
+                <p class="card-desc">Deterministic I/O telemetry across all executed LangGraph nodes</p>
+              </div>
+              <span class="mono" id="traceTimingSummary" style="color: var(--text-muted);"></span>
+            </div>
+            <div class="timeline" id="stepTimelineContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HUMAN APPROVAL INBOX (HITL) -->
+    <section class="tab-panel" id="tab-hitl" role="tabpanel">
+      <div id="hitlRbacBanner"></div>
+      <div id="hitlInboxContainer"></div>
+    </section>
+
+    <!-- TAB 3: AGENT MEMORY -->
+    <section class="tab-panel" id="tab-memory" role="tabpanel">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Add Long-Term Vendor Memory Rule</h2>
+              <p class="card-desc">Rules with Manual Review Hold force future low-value bills from that vendor to pause at HITL</p>
+            </div>
+          </div>
+
+          <label class="field-label" for="memVendorPreset">Quick-Fill Seeded Vendor</label>
+          <select id="memVendorPreset" class="select-input">
+            <option value="BluSmart Corporate Mobility">BluSmart Corporate Mobility (Verified · Test Low-Value Hold!)</option>
+            <option value="Apex CloudWorks Private Limited">Apex CloudWorks Private Limited (Verified Cloud Partner)</option>
+            <option value="Sri Sai Event Print & Logistics">Sri Sai Event Print &amp; Logistics (Watchlist Print Vendor)</option>
+            <option value="QuickScale Media Agency">QuickScale Media Agency (Flagged Agency)</option>
+            <option value="GLOBAL">GLOBAL (Applies to all vendors)</option>
+          </select>
+
+          <label class="field-label" for="memVendorInput">Vendor Name (or <code>GLOBAL</code>)</label>
+          <input type="text" id="memVendorInput" class="text-input" value="BluSmart Corporate Mobility" />
+
+          <label class="field-label" for="memTypeSelect">Memory Classification</label>
+          <select id="memTypeSelect" class="select-input">
+            <option value="VENDOR_RULE">VENDOR_RULE</option>
+            <option value="RISK_ALERT">RISK_ALERT</option>
+            <option value="HUMAN_FEEDBACK">HUMAN_FEEDBACK</option>
+            <option value="APPROVER_PREFERENCE">APPROVER_PREFERENCE</option>
+          </select>
+
+          <label class="field-label" style="display: flex; align-items: center; gap: 8px; margin-top: 14px; cursor: pointer;">
+            <input type="checkbox" id="memRequireHoldCheck" checked />
+            <span><strong>Force HITL Manual Review Hold</strong> on future invoices from this vendor</span>
+          </label>
+
+          <label class="field-label" for="memNoteInput">Operational Memory Note</label>
+          <textarea id="memNoteInput" class="code-area" style="min-height: 92px;">Dec 2026 Audit Hold: Pause all BluSmart Corporate Mobility bills to verify passenger trip manifest before ERP payout.</textarea>
+
+          <button type="button" class="btn btn-primary btn-full" id="saveMemoryBtn">
+            Save Rule to AgentMemory
+          </button>
+          <button type="button" class="btn btn-secondary btn-full" id="testBluSmartMemoryBtn">
+            One-Click FDE Test: Load BluSmart INR 6,490 Bill in Run Tab
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Active Episodic Memory Store</h2>
+              <p class="card-desc">Persisted in SQLite <code>agent_memories</code> and queried on every workflow run</p>
+            </div>
+          </div>
+          <div id="memoryListContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXECUTED ACTIONS LOG -->
+    <section class="tab-panel" id="tab-actions" role="tabpanel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Immutable Outbound Actions Audit Log (<code>ActionLog</code>)</h2>
+            <p class="card-desc">Every ERP payout voucher and vendor hold/rejection notice executed by <code>execute_action</code></p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="actionFilterSelect" style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">Filter:</label>
+            <select id="actionFilterSelect" class="select-input" style="width: auto;">
+              <option value="ALL">All Executed Actions</option>
+              <option value="DISPATCH_ERP_PAYOUT">ERP Payouts Only</option>
+              <option value="SEND_VENDOR_COMMUNICATION">Vendor Notices Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Thread ID</th>
+                <th>Action Type</th>
+                <th>Vendor &amp; Invoice</th>
+                <th>Amount</th>
+                <th>Triggered / Approved By</th>
+                <th>Execution Summary</th>
+              </tr>
+            </thead>
+            <tbody id="actionsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
