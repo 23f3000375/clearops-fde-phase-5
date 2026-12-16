@@ -1,28 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 :root {
-  --bg-page: #F5F4EE;
-  --bg-surface: #FCFBF8;
-  --bg-muted: #EFECE3;
-  --bg-accent-soft: #E5EFEA;
-  --border-subtle: #DDD8CC;
-  --border-strong: #C6BFAF;
-  --text-primary: #1E2623;
-  --text-secondary: #4E5A55;
-  --text-muted: #6E7A74;
-  --brand-primary: #2D5A4C;
-  --brand-hover: #22463B;
-  --brand-ink: #17352B;
-  --status-low-bg: #E3F1E8;
-  --status-low-text: #1B5E3A;
-  --status-med-bg: #FBF0DC;
-  --status-med-text: #9A5B08;
-  --status-high-bg: #F9E4E6;
-  --status-high-text: #9E1C2E;
-  --status-info-bg: #E6EEF6;
-  --status-info-text: #1E4E79;
-  --shadow-card: 0 2px 8px rgba(30, 38, 35, 0.05);
-  --radius-lg: 14px;
-  --radius-md: 10px;
-  --radius-sm: 7px;
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-muted: #F1F5F9;
+  --bg-accent-soft: #EEF2FF;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --brand-primary: #4F46E5;
+  --brand-hover: #4338CA;
+  --brand-ink: #3730A3;
+  --status-low-bg: #ECFDF5;
+  --status-low-text: #047857;
+  --status-med-bg: #FFFBEB;
+  --status-med-text: #B45309;
+  --status-high-bg: #FFF1F2;
+  --status-high-text: #BE123C;
+  --status-info-bg: #F0F9FF;
+  --status-info-text: #0369A1;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.03);
+  --radius-lg: 12px;
+  --radius-md: 8px;
+  --radius-sm: 6px;
 }
 
 * {
@@ -69,7 +71,7 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: var(--brand-primary);
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
   color: #FFFFFF;
   font-weight: 700;
   font-size: 16px;
@@ -78,6 +80,7 @@ body {
   justify-content: center;
   letter-spacing: -0.02em;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
 }
 
 .brand-title {
